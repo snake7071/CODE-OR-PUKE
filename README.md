@@ -1,106 +1,164 @@
-# femmeSoul
+<p align="center">
+  <img src="docs/banner.svg" alt="CODE OR PUKE — a drunk demon girl watches Claude Code work" width="100%">
+</p>
 
-*[Русская версия](README.ru.md)*
+<p align="center">
+  <a href="https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/"><img src="https://img.shields.io/badge/Support_the_devs-Buy_PUKEY_GODDESS_SHOT_TRICK_on_Steam-e07aa8?style=for-the-badge&logo=steam&logoColor=white&labelColor=1a0f16" alt="Buy PUKEY GODDESS SHOT TRICK on Steam"></a>
+</p>
 
-A desktop companion for [Claude Code](https://claude.com/claude-code). A character sits on top of your desktop and changes emotion depending on what Claude is doing: thinking, writing code, running commands, hitting an error, waiting for your answer.
+> [!IMPORTANT]
+> **The character is borrowed.** The demon girl and her animations come from
+> **[PUKEY GODDESS SHOT TRICK](https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/)**
+> by **Alliance Arts** and **WHO YOU**. All rights to the art belong to them. This is an unofficial
+> fan project, not affiliated with or endorsed by the developers, and the art is **not included** in
+> this repository. If she made you smile, buy the game — it's a few dollars and the devs deserve every shot. 🥃
 
-- Only the character catches the mouse: everything around it is click-through. Drag her anywhere.
-- Starts by itself together with Claude Code (can be turned off).
-- Bring your own art: any GIF / WebP / APNG / PNG per emotion.
-- Settings from the tray icon: size, opacity, which picture for which emotion, timings, language (12 languages).
+<p align="center">
+  <img src="https://img.shields.io/badge/for-Claude_Code-1a0f16?style=flat-square&labelColor=e07aa8" alt="for Claude Code">
+  <img src="https://img.shields.io/badge/Linux_%C2%B7_Windows_%C2%B7_macOS-1a0f16?style=flat-square" alt="Linux, Windows, macOS">
+  <img src="https://img.shields.io/badge/made_with-Tauri_+_Rust-1a0f16?style=flat-square&labelColor=e07aa8" alt="Tauri + Rust">
+  <a href="https://github.com/snake7071"><img src="https://img.shields.io/badge/by-snake7071-e07aa8?style=flat-square&labelColor=1a0f16" alt="by snake7071"></a>
+</p>
 
-## Install
+<p align="center"><i>🇷🇺 <a href="README.ru.md">Русская версия</a></i></p>
 
-Download the latest build from the [Releases page](https://github.com/snake7071/femmeSoul/releases/latest).
+---
 
-**Linux** (any distro, x86_64), one command:
+## ✝ The house rules
+
+**Code or Puke** puts a drunk demon girl on top of your desktop and makes her watch
+[Claude Code](https://claude.com/claude-code) work. Every tool call is a shot. She reacts to all of it:
+leans in while Claude thinks, raises a glass while it writes code, panics when a command blows up,
+stares at you when Claude needs an answer, and dozes off when nobody's drinking.
+
+- 🥃 **She's only where she is.** Only her body catches the mouse — everything around her is click-through. Grab her and drag her anywhere.
+- 🕯️ **Shows up on her own.** Starts together with Claude Code (can be turned off).
+- 🎭 **Any face you like.** One GIF / WebP / APNG / PNG per emotion, swappable from the settings.
+- 🌍 **Speaks 12 languages.** English by default.
+
+The app shows up as **femmeSoul** in your tray and menus.
+
+## ✝ Pour the first shot — install
+
+Grab the latest build from **[Releases](https://github.com/snake7071/femmeSoul/releases/latest)**.
+
+<table>
+<tr><td><b>🐧 Linux</b><br><sub>any distro, x86_64</sub></td><td>
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/snake7071/femmeSoul/main/install.sh | sh
 ```
 
-It unpacks the app into `~/.local/share/femmesoul`, adds a menu entry and starts it. Alternatively take the `.deb` (Debian/Ubuntu) or `.rpm` (Fedora) from Releases.
+Unpacks to `~/.local/share/femmesoul`, adds a menu entry and starts her. No FUSE needed.
+Prefer packages? `.deb` (Debian/Ubuntu) and `.rpm` (Fedora) are in Releases.
 
-**Windows:** run the `.exe` installer. SmartScreen may warn about an unknown publisher: *More info → Run anyway*.
+</td></tr>
+<tr><td><b>🪟 Windows</b></td><td>
 
-**macOS:** open the `.dmg` and drag femmeSoul to Applications. The app isn't signed, so the first time run `xattr -cr /Applications/femmeSoul.app` in Terminal (or right-click → Open).
+Run the `.exe` installer. SmartScreen may complain about an unknown publisher: <i>More info → Run anyway</i>.
 
-That's it. On first start femmeSoul connects itself to Claude Code (it adds its hooks to `~/.claude/settings.json` and keeps a backup next to it as `settings.json.bak-femmesoul`). Start a Claude Code session and she'll react.
+</td></tr>
+<tr><td><b>🍎 macOS</b></td><td>
 
-> Windows and macOS builds are produced by CI but tested less than Linux. Reports welcome.
+Open the `.dmg`, drag femmeSoul to Applications. The app isn't signed, so once run
+`xattr -cr /Applications/femmeSoul.app` (or right-click → Open).
 
-## Add a character
+</td></tr>
+</table>
 
-No art is bundled. Open **Settings → Emotions → Open sprites folder** and drop in your pictures:
+**That's it.** On first start she hooks herself into Claude Code (adds her hooks to
+`~/.claude/settings.json`, leaving everything else alone and keeping a backup as
+`settings.json.bak-femmesoul`). Start a Claude Code session and watch her drink.
 
-- either name them after the emotions: `idle.gif`, `thinking.webp`, `coding.png`, …
-- or use any names and pick a file for each emotion in Settings (with live previews and a **Show** button).
+> [!NOTE]
+> Windows and macOS builds come straight from CI and are tested less than Linux. Bug reports welcome.
 
-Supported: `gif`, `webp`, `apng`, `png`, `jpg`, `svg`. Animated WebP with transparency looks best. Without a picture an emotion falls back to `idle`, and without `idle` to a coloured placeholder.
+## ✝ Dress her up — sprites
 
-| Emotion    | When                                          |
-|------------|-----------------------------------------------|
-| thinking   | a prompt was sent / between tools             |
-| coding     | Edit, Write, MultiEdit, NotebookEdit          |
-| reading    | Read, Grep, Glob, WebFetch, WebSearch         |
-| running    | Bash                                          |
-| delegating | Agent / Task                                  |
-| error      | a tool failed (stays at least 3 s)            |
-| waiting    | Claude needs your answer or permission        |
-| done       | Claude finished; turns into idle after 10 s   |
-| idle       | nothing is happening                          |
-| sleepy     | 5 minutes without activity                    |
+No art ships with the app. Open **Settings → Emotions → Open sprites folder** and drop your pictures in:
 
-Sprites folder: `~/.config/femmesoul/assets` on Linux, `~/Library/Application Support/femmesoul/assets` on macOS, `%APPDATA%\femmesoul\assets` on Windows.
+- name them after the emotions — `idle.gif`, `thinking.webp`, `coding.png`, … — **or**
+- use any names and pick a file per emotion in Settings (live previews + a **Show** button that puts her on screen for 4 s).
 
-## Settings
+`gif` `webp` `apng` `png` `jpg` `svg` all work; animated WebP with transparency looks best.
 
-Tray icon → **Settings…** (or `curl -X POST 127.0.0.1:47821/settings`, handy for a keybind). Everything applies immediately.
+| Mood | When Claude… | |
+|---|---|---|
+| `thinking` | got your prompt / is between tools | 🤔 |
+| `coding` | edits or writes files | 🍸 raises a glass |
+| `reading` | reads, greps, searches the web | 👀 |
+| `running` | runs a shell command | 🥃 bottoms up |
+| `delegating` | hands work to subagents | 👉👉 |
+| `error` | hits a failing tool (stays ≥ 3 s) | 🤮 |
+| `waiting` | needs your answer or permission | 🫵 |
+| `done` | is finished — idles again after 10 s | 🎉 |
+| `idle` | is doing nothing | 😌 |
+| `sleepy` | has been quiet for 5 minutes | 💤 |
 
-- **Appearance:** language, size (40–300 %, her feet stay in place), opacity, *move back to screen corner*.
-- **Claude Code:** connect / disconnect (adds or removes the hooks), *launch together with Claude Code*: when a session starts and femmeSoul isn't running, it starts.
-- **Emotions:** a file per emotion with previews.
-- **Behaviour:** minimum time per emotion, how long an error stays, done → idle and idle → sleepy delays.
+Sprites folder: `~/.config/femmesoul/assets` (Linux) · `~/Library/Application Support/femmesoul/assets` (macOS) · `%APPDATA%\femmesoul\assets` (Windows).
 
-## Uninstall
+## ✝ The bar menu — settings
+
+Tray icon → **Settings…** (or `curl -X POST 127.0.0.1:47821/settings` — bind it to a key). Everything applies instantly.
+
+| | |
+|---|---|
+| **Appearance** | language · size 40–300 % (her feet stay put) · opacity · *move back to the screen corner* |
+| **Claude Code** | connect / disconnect (adds or removes the hooks) · *launch together with Claude Code* |
+| **Emotions** | a file per emotion, with previews |
+| **Behaviour** | minimum time per emotion · how long an error lingers · done → idle · idle → sleepy |
+
+## ✝ Sober up — uninstall
 
 1. Settings → uncheck **Connected to Claude Code** (removes the hooks).
-2. Remove the app. Installed with the script: `rm -r ~/.local/bin/femmesoul ~/.local/share/femmesoul ~/.local/share/applications/femmesoul.desktop`; otherwise uninstall it like any other app.
-3. Optionally delete the settings folder (the parent of the sprites folder above).
+2. Remove the app. Script install: `rm -r ~/.local/bin/femmesoul ~/.local/share/femmesoul ~/.local/share/applications/femmesoul.desktop`. Otherwise uninstall it like any app.
+3. Optionally delete the settings folder (one level above the sprites folder).
 
-## Linux notes
+## ✝ Hyprland & friends
 
-On Hyprland (and other wlroots compositors with layer-shell) femmeSoul runs as a layer-shell surface: it's on every workspace, never takes focus, and clicks around the character go through. It needs `gtk-layer-shell` (bundled in the release; otherwise the `libgtk-layer-shell0` / `gtk-layer-shell` package). Without it, or on GNOME/KDE, it falls back to a normal always-on-top window.
+On Hyprland and other wlroots compositors she lives on a **layer-shell** surface: on every workspace,
+never steals focus, clicks around her fall through. That needs `gtk-layer-shell` (bundled in the
+release; otherwise the `libgtk-layer-shell0` / `gtk-layer-shell` package). Without it — or on
+GNOME/KDE — she sits in a regular always-on-top window. `FEMMESOUL_NO_LAYER=1` forces that.
 
-To skip the open animation on Hyprland:
+Skip the open animation on Hyprland:
 
 ```lua
 hl.layer_rule({match = {namespace = "^(femmesoul)$" }, no_anim = true})
 ```
 
-`FEMMESOUL_NO_LAYER=1` forces the regular window.
-
-## How it works
+## ✝ Under the counter — how it works
 
 ```
-Claude Code ──hook──> femmesoul hook ──POST 127.0.0.1:47821/event──> overlay (Tauri)
+Claude Code ──hook──▶ femmesoul hook ──POST 127.0.0.1:47821/event──▶ the overlay (Tauri)
 ```
 
-Claude Code runs `femmesoul hook` for every event. It forwards a short summary to the running overlay in under 100 ms and never fails Claude (all errors are ignored). If the overlay isn't running and a session starts, it launches it.
+Claude Code runs `femmesoul hook` on every event. It passes a short summary to the overlay in under
+100 ms and can never break Claude — every error is swallowed. If the overlay is off when a session
+starts, the hook pours her a drink and wakes her up.
 
-Environment variables: `FEMMESOUL_PORT` (default 47821), `FEMMESOUL_ASSETS` (sprites folder), `FEMMESOUL_NO_LAYER`.
+Environment: `FEMMESOUL_PORT` (default `47821`) · `FEMMESOUL_ASSETS` (sprites folder) · `FEMMESOUL_NO_LAYER`.
 
-## Build from source
+## ✝ Brew your own — build from source
 
-Requirements: Node 20+, Rust, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
+Node 20+, Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
 ```sh
 npm install
-npm run tauri dev     # run
-npm test              # emotion state machine tests
-npm run tauri build   # installers in src-tauri/target/release/bundle
+npm run tauri dev     # run it
+npm test              # mood state machine tests
+npm run tauri build   # installers → src-tauri/target/release/bundle
 ```
 
-Releases are built by GitHub Actions when a `v*` tag is pushed (`.github/workflows/release.yml`).
+Pushing a `v*` tag builds releases for all three platforms via GitHub Actions.
 
-Art from commercial games is fine for personal use, but don't commit it to a public repository.
+## ✝ Credits
+
+- **Code or Puke / femmeSoul** — made by **[snake7071](https://github.com/snake7071)**.
+- **The demon girl and her animations** — **[PUKEY GODDESS SHOT TRICK](https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/)** by **Alliance Arts** & **WHO YOU**. All rights reserved by them.
+
+<p align="center">
+  <a href="https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/"><img src="https://img.shields.io/badge/%F0%9F%A5%83_Buy_the_game-it%27s_cheaper_than_a_shot-e07aa8?style=for-the-badge&labelColor=1a0f16" alt="Buy the game"></a>
+</p>
+
+<p align="center"><sub>✝ drink responsibly · code irresponsibly ✝</sub></p>

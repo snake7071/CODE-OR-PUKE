@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0f16"/>
+      <stop offset="1" stop-color="#0b0709"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd1e4"/>
+      <stop offset="0.55" stop-color="#e88bb4"/>
+      <stop offset="1" stop-color="#b8457a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e07aa8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#e07aa8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M11 7v8M7 11h8" stroke="#3a2230" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#dots)" opacity="0.55"/>
+  <ellipse cx="600" cy="165" rx="430" ry="150" fill="url(#glow)"/>
+
+  <!-- frame -->
+  <rect x="14" y="14" width="1172" height="292" rx="6" fill="none" stroke="#e07aa8" stroke-opacity="0.55" stroke-width="2"/>
+  <rect x="24" y="24" width="1152" height="272" rx="4" fill="none" stroke="#e07aa8" stroke-opacity="0.2" stroke-width="1"/>
+
+  <!-- horns -->
+  <g fill="#2a2a30" stroke="#8d8d98" stroke-width="2">
+    <path d="M455 92 C 430 60, 432 30, 452 14 C 452 40, 462 62, 488 80 Z"/>
+    <path d="M745 92 C 770 60, 768 30, 748 14 C 748 40, 738 62, 712 80 Z"/>
+  </g>
+  <g stroke="#b9b9c4" stroke-width="1.5" fill="none" opacity="0.7">
+    <path d="M449 70 l10 -4 M446 52 l9 -3 M447 35 l7 -2"/>
+    <path d="M751 70 l-10 -4 M754 52 l-9 -3 M753 35 l-7 -2"/>
+  </g>
+
+  <!-- drips under the title -->
+  <g fill="#e07aa8">
+    <path d="M352 160 q4 0 4 6 v22 a4 4 0 0 1 -8 0 v-18 q0 -6 4 -6z"/>
+    <path d="M520 160 q3 0 3 5 v32 a3 3 0 0 1 -6 0 v-30 q0 -5 3 -5z"/>
+    <path d="M690 160 q4 0 4 6 v16 a4 4 0 0 1 -8 0 v-12 q0 -6 4 -6z"/>
+    <path d="M840 160 q3 0 3 5 v26 a3 3 0 0 1 -6 0 v-24 q0 -5 3 -5z"/>
+  </g>
+
+  <!-- title -->
+  <text x="600" y="168" text-anchor="middle" font-family="'Cinzel Decorative','Cinzel','Trajan Pro',Georgia,'Times New Roman',serif"
+        font-size="80" font-weight="700" letter-spacing="8" fill="url(#pink)" stroke="#1a0f16" stroke-width="2" paint-order="stroke">CODE OR PUKE</text>
+
+  <!-- subtitle -->
+  <text x="600" y="236" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="22" letter-spacing="6" fill="#d9c3cf">
+    A DRUNK DEMON GIRL WATCHES CLAUDE CODE WORK
+  </text>
+  <text x="600" y="268" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="16" letter-spacing="4" fill="#9a7d8c" font-style="italic">
+    every tool call is a shot · every error is a puke
+  </text>
+
+  <!-- crosses -->
+  <g fill="#e07aa8">
+    <path d="M58 118 h12 v-26 h10 v26 h12 v10 h-12 v46 h-10 v-46 h-12z"/>
+    <path d="M1110 118 h12 v-26 h10 v26 h12 v10 h-12 v46 h-10 v-46 h-12z"/>
+  </g>
+  <g fill="#e07aa8" opacity="0.45">
+    <path d="M96 226 h6 v-12 h5 v12 h6 v5 h-6 v22 h-5 v-22 h-6z"/>
+    <path d="M1092 226 h6 v-12 h5 v12 h6 v5 h-6 v22 h-5 v-22 h-6z"/>
+  </g>
+
+  <!-- shot glasses -->
+  <g transform="translate(140 104)">
+    <path d="M0 0 h40 l-6 58 h-28 z" fill="#ffffff" fill-opacity="0.08" stroke="#e9dbe2" stroke-width="2"/>
+    <path d="M3 22 h34 l-3.5 33 h-27 z" fill="#e07aa8" fill-opacity="0.85"/>
+  </g>
+  <g transform="translate(1020 104)">
+    <path d="M0 0 h40 l-6 58 h-28 z" fill="#ffffff" fill-opacity="0.08" stroke="#e9dbe2" stroke-width="2"/>
+    <path d="M3 30 h33 l-3 25 h-27 z" fill="#7d1f2e" fill-opacity="0.9"/>
+  </g>
+</svg>

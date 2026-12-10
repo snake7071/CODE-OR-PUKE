@@ -1,0 +1,16 @@
+{
+  "scale": 1.0,
+  "showLabel": true,
+  "emotions": {
+    "idle": "idle.png",
+    "thinking": "thinking.gif",
+    "coding": "coding.gif",
+    "reading": "reading.png",
+    "running": "running.png",
+    "delegating": "delegating.png",
+    "error": "error.png",
+    "waiting": "waiting.png",
+    "done": "done.png",
+    "sleepy": "sleepy.png"
+  }
+}

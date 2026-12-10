@@ -48,6 +48,11 @@ interface Strings {
   error: string;
   listUpdated: string;
   movedToCorner: string;
+  hooksEnabled: string;
+  hooksHint: string;
+  claudeMissing: string;
+  launchWithClaude: string;
+  launchHint: string;
   emotion: Record<Emotion, string>;
 }
 
@@ -76,6 +81,11 @@ const en: Strings = {
   error: "Error",
   listUpdated: "List refreshed",
   movedToCorner: "Moved to the corner",
+  hooksEnabled: "Connected to Claude Code",
+  hooksHint: "Adds femmeSoul hooks to ~/.claude/settings.json (a backup is kept). Turn off to remove them.",
+  claudeMissing: "Claude Code settings folder not found. Install Claude Code first.",
+  launchWithClaude: "Launch together with Claude Code",
+  launchHint: "When a Claude Code session starts and femmeSoul isn't running, it starts automatically.",
   emotion: {
     idle: "Idle",
     thinking: "Thinking",
@@ -115,6 +125,11 @@ const ru: Strings = {
   error: "Ошибка",
   listUpdated: "Список обновлён",
   movedToCorner: "Перемещена в угол",
+  hooksEnabled: "Подключена к Claude Code",
+  hooksHint: "Добавляет хуки femmeSoul в ~/.claude/settings.json (бэкап сохраняется). Выключи, чтобы убрать их.",
+  claudeMissing: "Папка настроек Claude Code не найдена. Сначала установи Claude Code.",
+  launchWithClaude: "Запускать вместе с Claude Code",
+  launchHint: "Когда начинается сессия Claude Code, а femmeSoul не запущена, она запустится сама.",
   emotion: {
     idle: "Отдыхает",
     thinking: "Думает",
@@ -154,6 +169,11 @@ const uk: Strings = {
   error: "Помилка",
   listUpdated: "Список оновлено",
   movedToCorner: "Переміщено в кут",
+  hooksEnabled: "Підключена до Claude Code",
+  hooksHint: "Додає хуки femmeSoul у ~/.claude/settings.json (резервна копія зберігається). Вимкни, щоб прибрати їх.",
+  claudeMissing: "Теку налаштувань Claude Code не знайдено. Спершу встанови Claude Code.",
+  launchWithClaude: "Запускати разом із Claude Code",
+  launchHint: "Коли починається сесія Claude Code, а femmeSoul не запущена, вона запуститься сама.",
   emotion: {
     idle: "Відпочиває",
     thinking: "Думає",
@@ -193,6 +213,11 @@ const de: Strings = {
   error: "Fehler",
   listUpdated: "Liste aktualisiert",
   movedToCorner: "In die Ecke verschoben",
+  hooksEnabled: "Mit Claude Code verbunden",
+  hooksHint: "Fügt femmeSoul-Hooks in ~/.claude/settings.json ein (eine Sicherung bleibt erhalten). Ausschalten entfernt sie.",
+  claudeMissing: "Einstellungsordner von Claude Code nicht gefunden. Installiere zuerst Claude Code.",
+  launchWithClaude: "Zusammen mit Claude Code starten",
+  launchHint: "Wenn eine Claude-Code-Sitzung beginnt und femmeSoul nicht läuft, startet es automatisch.",
   emotion: {
     idle: "Ruht",
     thinking: "Denkt nach",
@@ -232,6 +257,11 @@ const fr: Strings = {
   error: "Erreur",
   listUpdated: "Liste actualisée",
   movedToCorner: "Déplacée dans le coin",
+  hooksEnabled: "Connectée à Claude Code",
+  hooksHint: "Ajoute les hooks femmeSoul à ~/.claude/settings.json (une sauvegarde est conservée). Désactiver pour les retirer.",
+  claudeMissing: "Dossier de configuration de Claude Code introuvable. Installe d’abord Claude Code.",
+  launchWithClaude: "Lancer avec Claude Code",
+  launchHint: "Quand une session Claude Code démarre et que femmeSoul ne tourne pas, elle se lance automatiquement.",
   emotion: {
     idle: "Au repos",
     thinking: "Réfléchit",
@@ -271,6 +301,11 @@ const es: Strings = {
   error: "Error",
   listUpdated: "Lista actualizada",
   movedToCorner: "Movida a la esquina",
+  hooksEnabled: "Conectada a Claude Code",
+  hooksHint: "Añade los hooks de femmeSoul a ~/.claude/settings.json (se guarda una copia). Desactívalo para quitarlos.",
+  claudeMissing: "No se encontró la carpeta de ajustes de Claude Code. Instala Claude Code primero.",
+  launchWithClaude: "Iniciar junto con Claude Code",
+  launchHint: "Cuando empieza una sesión de Claude Code y femmeSoul no está abierta, se inicia sola.",
   emotion: {
     idle: "Descansa",
     thinking: "Piensa",
@@ -310,6 +345,11 @@ const pt: Strings = {
   error: "Erro",
   listUpdated: "Lista atualizada",
   movedToCorner: "Movida para o canto",
+  hooksEnabled: "Conectada ao Claude Code",
+  hooksHint: "Adiciona os hooks do femmeSoul em ~/.claude/settings.json (um backup é mantido). Desative para removê-los.",
+  claudeMissing: "Pasta de configurações do Claude Code não encontrada. Instale o Claude Code primeiro.",
+  launchWithClaude: "Iniciar junto com o Claude Code",
+  launchHint: "Quando uma sessão do Claude Code começa e o femmeSoul não está aberto, ele inicia sozinho.",
   emotion: {
     idle: "Descansando",
     thinking: "Pensando",
@@ -349,6 +389,11 @@ const it: Strings = {
   error: "Errore",
   listUpdated: "Elenco aggiornato",
   movedToCorner: "Spostata nell’angolo",
+  hooksEnabled: "Collegata a Claude Code",
+  hooksHint: "Aggiunge gli hook di femmeSoul a ~/.claude/settings.json (viene conservato un backup). Disattiva per rimuoverli.",
+  claudeMissing: "Cartella delle impostazioni di Claude Code non trovata. Installa prima Claude Code.",
+  launchWithClaude: "Avvia insieme a Claude Code",
+  launchHint: "Quando inizia una sessione di Claude Code e femmeSoul non è in esecuzione, si avvia da sola.",
   emotion: {
     idle: "Riposa",
     thinking: "Pensa",
@@ -388,6 +433,11 @@ const pl: Strings = {
   error: "Błąd",
   listUpdated: "Lista odświeżona",
   movedToCorner: "Przeniesiona do rogu",
+  hooksEnabled: "Połączona z Claude Code",
+  hooksHint: "Dodaje hooki femmeSoul do ~/.claude/settings.json (kopia zapasowa zostaje). Wyłącz, aby je usunąć.",
+  claudeMissing: "Nie znaleziono folderu ustawień Claude Code. Najpierw zainstaluj Claude Code.",
+  launchWithClaude: "Uruchamiaj razem z Claude Code",
+  launchHint: "Gdy zaczyna się sesja Claude Code, a femmeSoul nie działa, uruchomi się sama.",
   emotion: {
     idle: "Odpoczywa",
     thinking: "Myśli",
@@ -427,6 +477,11 @@ const ja: Strings = {
   error: "エラー",
   listUpdated: "一覧を更新しました",
   movedToCorner: "隅に移動しました",
+  hooksEnabled: "Claude Code に接続",
+  hooksHint: "~/.claude/settings.json に femmeSoul のフックを追加します（バックアップを保存）。オフにすると削除します。",
+  claudeMissing: "Claude Code の設定フォルダが見つかりません。先に Claude Code をインストールしてください。",
+  launchWithClaude: "Claude Code と一緒に起動",
+  launchHint: "Claude Code のセッションが始まったとき femmeSoul が起動していなければ、自動で起動します。",
   emotion: {
     idle: "待機",
     thinking: "考え中",
@@ -466,6 +521,11 @@ const zh: Strings = {
   error: "错误",
   listUpdated: "列表已刷新",
   movedToCorner: "已移到角落",
+  hooksEnabled: "已连接 Claude Code",
+  hooksHint: "向 ~/.claude/settings.json 添加 femmeSoul 钩子（会保留备份）。关闭即可移除。",
+  claudeMissing: "未找到 Claude Code 设置文件夹。请先安装 Claude Code。",
+  launchWithClaude: "随 Claude Code 一起启动",
+  launchHint: "Claude Code 会话开始时，如果 femmeSoul 未运行，会自动启动。",
   emotion: {
     idle: "休息",
     thinking: "思考中",
@@ -505,6 +565,11 @@ const ko: Strings = {
   error: "오류",
   listUpdated: "목록을 새로 고쳤습니다",
   movedToCorner: "모서리로 이동했습니다",
+  hooksEnabled: "Claude Code에 연결됨",
+  hooksHint: "~/.claude/settings.json에 femmeSoul 훅을 추가합니다(백업 보관). 끄면 제거됩니다.",
+  claudeMissing: "Claude Code 설정 폴더를 찾을 수 없습니다. 먼저 Claude Code를 설치하세요.",
+  launchWithClaude: "Claude Code와 함께 실행",
+  launchHint: "Claude Code 세션이 시작될 때 femmeSoul이 실행 중이 아니면 자동으로 실행됩니다.",
   emotion: {
     idle: "휴식",
     thinking: "생각 중",

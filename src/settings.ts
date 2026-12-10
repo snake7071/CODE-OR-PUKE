@@ -11,6 +11,7 @@ interface Settings {
   errorHoldMs: number;
   doneToIdleS: number;
   idleToSleepyMin: number;
+  launchWithClaude: boolean;
 }
 
 interface Assets {
@@ -28,6 +29,7 @@ const DEFAULTS: Settings = {
   errorHoldMs: 3000,
   doneToIdleS: 10,
   idleToSleepyMin: 5,
+  launchWithClaude: true,
 };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -106,10 +108,17 @@ function bindAll() {
     settings.language = lang.value as Lang;
     applyLanguage();
     renderEmotions();
+    void renderClaude();
     save(0);
   };
   bindRange("scale");
   bindRange("opacity");
+  const launch = $<HTMLInputElement>("launchWithClaude");
+  launch.checked = settings.launchWithClaude;
+  launch.onchange = () => {
+    settings.launchWithClaude = launch.checked;
+    save(0);
+  };
   bindNumber("minHoldMs");
   bindNumber("errorHoldMs");
   bindNumber("doneToIdleS");
@@ -173,6 +182,25 @@ function renderEmotions() {
   }
 }
 
+// ---- Claude Code hooks ----
+
+async function renderClaude() {
+  const st = await invoke<{ claudeFound: boolean; hooksInstalled: boolean }>("claude_status");
+  const box = $<HTMLInputElement>("hooks");
+  box.checked = st.hooksInstalled;
+  box.disabled = !st.claudeFound && !st.hooksInstalled;
+  $("hooks-hint").textContent = st.claudeFound ? t.hooksHint : t.claudeMissing;
+  box.onchange = async () => {
+    try {
+      await invoke("set_claude_hooks", { enable: box.checked });
+      flash(t.saved);
+    } catch (e) {
+      flash(`${t.error}: ${e}`);
+    }
+    await renderClaude();
+  };
+}
+
 // ---- buttons ----
 
 $("reset-position").onclick = async () => {
@@ -198,3 +226,4 @@ $("reset-all").onclick = () => {
 applyLanguage();
 bindAll();
 renderEmotions();
+await renderClaude();

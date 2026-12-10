@@ -1,91 +1,106 @@
 # femmeSoul
 
-Desktop-компаньонка для Claude Code. Это прозрачное окно поверх экрана, где персонаж меняет эмоцию в зависимости от того, что сейчас делает Claude.
+*[Русская версия](README.ru.md)*
 
-```
-Claude Code ──hooks──> hooks/emit.mjs ──POST 127.0.0.1:47821/event──> оверлей (Tauri)
-```
+A desktop companion for [Claude Code](https://claude.com/claude-code). A character sits on top of your desktop and changes emotion depending on what Claude is doing: thinking, writing code, running commands, hitting an error, waiting for your answer.
 
-## Запуск
+- Only the character catches the mouse: everything around it is click-through. Drag her anywhere.
+- Starts by itself together with Claude Code (can be turned off).
+- Bring your own art: any GIF / WebP / APNG / PNG per emotion.
+- Settings from the tray icon: size, opacity, which picture for which emotion, timings, language (12 languages).
+
+## Install
+
+Download the latest build from the [Releases page](https://github.com/snake7071/femmeSoul/releases/latest).
+
+**Linux** (any distro, x86_64), one command:
 
 ```sh
-npm install
-npm run hooks:install      # регистрирует хуки в ~/.claude/settings.json (бэкап: settings.json.bak-femmesoul)
-npm run tauri dev          # или: npm run tauri build
+curl -fsSL https://raw.githubusercontent.com/snake7071/femmeSoul/main/install.sh | sh
 ```
 
-Удалить хуки: `npm run hooks:uninstall`. Если оверлей не запущен, хук молча завершается и ничего не ломает.
+It unpacks the app into `~/.local/share/femmesoul`, adds a menu entry and starts it. Alternatively take the `.deb` (Debian/Ubuntu) or `.rpm` (Fedora) from Releases.
 
-## Эмоции
+**Windows:** run the `.exe` installer. SmartScreen may warn about an unknown publisher: *More info → Run anyway*.
 
-| Состояние  | Когда                                         |
+**macOS:** open the `.dmg` and drag femmeSoul to Applications. The app isn't signed, so the first time run `xattr -cr /Applications/femmeSoul.app` in Terminal (or right-click → Open).
+
+That's it. On first start femmeSoul connects itself to Claude Code (it adds its hooks to `~/.claude/settings.json` and keeps a backup next to it as `settings.json.bak-femmesoul`). Start a Claude Code session and she'll react.
+
+> Windows and macOS builds are produced by CI but tested less than Linux. Reports welcome.
+
+## Add a character
+
+No art is bundled. Open **Settings → Emotions → Open sprites folder** and drop in your pictures:
+
+- either name them after the emotions: `idle.gif`, `thinking.webp`, `coding.png`, …
+- or use any names and pick a file for each emotion in Settings (with live previews and a **Show** button).
+
+Supported: `gif`, `webp`, `apng`, `png`, `jpg`, `svg`. Animated WebP with transparency looks best. Without a picture an emotion falls back to `idle`, and without `idle` to a coloured placeholder.
+
+| Emotion    | When                                          |
 |------------|-----------------------------------------------|
-| thinking   | отправлен промпт / между тулами               |
+| thinking   | a prompt was sent / between tools             |
 | coding     | Edit, Write, MultiEdit, NotebookEdit          |
 | reading    | Read, Grep, Glob, WebFetch, WebSearch         |
 | running    | Bash                                          |
 | delegating | Agent / Task                                  |
-| error      | тул упал (держится ≥ 3 с)                     |
-| waiting    | Notification: нужен ответ или разрешение      |
-| done       | Stop, через 10 с переходит в idle             |
-| idle       | ничего не происходит                          |
-| sleepy     | 5 минут без активности                        |
+| error      | a tool failed (stays at least 3 s)            |
+| waiting    | Claude needs your answer or permission        |
+| done       | Claude finished; turns into idle after 10 s   |
+| idle       | nothing is happening                          |
+| sleepy     | 5 minutes without activity                    |
 
-Логика переходов лежит в `src/state.ts`, тесты запускаются через `npm test`.
+Sprites folder: `~/.config/femmesoul/assets` on Linux, `~/Library/Application Support/femmesoul/assets` on macOS, `%APPDATA%\femmesoul\assets` on Windows.
 
-## Спрайты
+## Settings
 
-Картинки кладутся в `~/.config/femmesoul/assets/` (путь можно переопределить через `FEMMESOUL_ASSETS`):
+Tray icon → **Settings…** (or `curl -X POST 127.0.0.1:47821/settings`, handy for a keybind). Everything applies immediately.
 
-- либо `<эмоция>.png|gif|webp|apng|jpg|svg`, например `coding.gif`;
-- либо любые имена, а соответствие эмоциям задаётся в окне настроек (старый способ через `manifest.json`, см. `assets/manifest.example.json`, тоже работает).
+- **Appearance:** language, size (40–300 %, her feet stay in place), opacity, *move back to screen corner*.
+- **Claude Code:** connect / disconnect (adds or removes the hooks), *launch together with Claude Code*: when a session starts and femmeSoul isn't running, it starts.
+- **Emotions:** a file per emotion with previews.
+- **Behaviour:** minimum time per emotion, how long an error stays, done → idle and idle → sleepy delays.
 
-Если для эмоции нет картинки, показывается `idle`, а если нет и его, то цветной кружок-плейсхолдер.
-После замены файлов выбери в трее «Reload sprites» («Перезагрузить спрайты»).
+## Uninstall
 
-Арт персонажей из чужих игр подходит только для личного использования, в публичный репозиторий его не коммить.
+1. Settings → uncheck **Connected to Claude Code** (removes the hooks).
+2. Remove the app. Installed with the script: `rm -r ~/.local/bin/femmesoul ~/.local/share/femmesoul ~/.local/share/applications/femmesoul.desktop`; otherwise uninstall it like any other app.
+3. Optionally delete the settings folder (the parent of the sprites folder above).
 
-## Окно не мешает работе
+## Linux notes
 
-Мышь ловит только сам персонаж. Всё вокруг него прозрачно для кликов и наведения, они проходят к окнам снизу.
-Персонажа можно просто схватить левой кнопкой и перетащить. Позиция сохраняется в `~/.config/femmesoul/position.json`, при первом запуске он появляется в правом нижнем углу.
+On Hyprland (and other wlroots compositors with layer-shell) femmeSoul runs as a layer-shell surface: it's on every workspace, never takes focus, and clicks around the character go through. It needs `gtk-layer-shell` (bundled in the release; otherwise the `libgtk-layer-shell0` / `gtk-layer-shell` package). Without it, or on GNOME/KDE, it falls back to a normal always-on-top window.
 
-## Hyprland
-
-На Hyprland оверлей — это layer-shell поверхность (namespace `femmesoul`), а не обычное окно. Причина: у плавающих и закреплённых окон Hyprland ловит мышь по всему прямоугольнику окна и ещё ~15 px рамки для ресайза, а область ввода игнорирует. Layer-поверхность учитывает область ввода, видна на всех рабочих столах, не берёт фокус и не рисует рамку. Перетаскивание работает так: Rust опрашивает позицию курсора через IPC-сокет Hyprland и двигает отступы поверхности. Нужна системная библиотека `gtk-layer-shell`.
-
-Достаточно одного правила, чтобы не было анимации появления:
+To skip the open animation on Hyprland:
 
 ```lua
 hl.layer_rule({match = {namespace = "^(femmesoul)$" }, no_anim = true})
 ```
 
-`FEMMESOUL_NO_LAYER=1` запускает оверлей обычным окном. На других композиторах это происходит само. Для этого случая на Hyprland есть правила окна:
+`FEMMESOUL_NO_LAYER=1` forces the regular window.
 
-```lua
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, float = true})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, pin = true})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, size = { 260, 320 }})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, border_size = 0})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, no_shadow = true})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, no_blur = true})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, no_follow_mouse = true})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, no_initial_focus = true})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, no_anim = true})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, no_dim = true})
-hl.window_rule({match = {class = "^(femmesoul)$", title = "^(femmeSoul)$" }, opacity = "1.0 override 1.0 override"})
+## How it works
+
+```
+Claude Code ──hook──> femmesoul hook ──POST 127.0.0.1:47821/event──> overlay (Tauri)
 ```
 
-`no_focus` не ставь: с ним Hyprland совсем не передаёт окну мышь, и перетащить его будет нельзя.
+Claude Code runs `femmesoul hook` for every event. It forwards a short summary to the running overlay in under 100 ms and never fails Claude (all errors are ignored). If the overlay isn't running and a session starts, it launches it.
 
-## Окно настроек
+Environment variables: `FEMMESOUL_PORT` (default 47821), `FEMMESOUL_ASSETS` (sprites folder), `FEMMESOUL_NO_LAYER`.
 
-Открывается из трея («Settings…», по-русски «Настройки…») или командой `curl -X POST 127.0.0.1:47821/settings`, её удобно повесить на бинд. Всё применяется сразу и сохраняется в `~/.config/femmesoul/settings.json`:
+## Build from source
 
-- **Вид:** язык интерфейса (по умолчанию английский; ещё русский, украинский, немецкий, французский, испанский, португальский, итальянский, польский, японский, китайский, корейский — переводится и окно настроек, и меню трея), размер (40–300%, низ персонажа остаётся на месте), непрозрачность, кнопка «вернуть в угол экрана».
-- **Эмоции:** для каждой эмоции превью, выбор файла из папки спрайтов и кнопка «Показать», которая выводит эмоцию на оверлей на 4 секунды. Тут же кнопки «открыть папку» и «обновить список файлов».
-- **Поведение:** минимальное время эмоции, сколько держится ошибка, через сколько «готово» сменяется на «отдыхает», а «отдыхает» на «засыпает».
+Requirements: Node 20+, Rust, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
-## Переменные окружения
+```sh
+npm install
+npm run tauri dev     # run
+npm test              # emotion state machine tests
+npm run tauri build   # installers in src-tauri/target/release/bundle
+```
 
-- `FEMMESOUL_PORT` — порт (по умолчанию 47821). Задать его нужно и оверлею, и в окружении Claude Code.
+Releases are built by GitHub Actions when a `v*` tag is pushed (`.github/workflows/release.yml`).
+
+Art from commercial games is fine for personal use, but don't commit it to a public repository.

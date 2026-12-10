@@ -157,6 +157,31 @@ fn load_sprites() -> Value {
     })
 }
 
+/// Fill an empty sprites folder with the sprites bundled with the app. A folder that
+/// already holds any image is left alone, so the user's own art is never overwritten.
+fn install_bundled_sprites(app: &AppHandle) {
+    let dir = assets_dir();
+    let has_images = fs::read_dir(&dir).into_iter().flatten().flatten().any(|e| {
+        let n = e.file_name().to_string_lossy().to_lowercase();
+        EXTS.iter().any(|ext| n.ends_with(&format!(".{ext}")))
+    });
+    if has_images {
+        return;
+    }
+    let Ok(src) = app.path().resource_dir().map(|d| d.join("sprites")) else {
+        return;
+    };
+    let _ = fs::create_dir_all(&dir);
+    for entry in fs::read_dir(&src).into_iter().flatten().flatten() {
+        let target = dir.join(entry.file_name());
+        if entry.path().is_file() && !target.exists() {
+            if let Err(e) = fs::copy(entry.path(), &target) {
+                eprintln!("femmeSoul: cannot copy bundled sprite {:?}: {e}", entry.file_name());
+            }
+        }
+    }
+}
+
 fn default_sprite(dir: &std::path::Path, emo: &str) -> Option<PathBuf> {
     EXTS.iter().map(|ext| dir.join(format!("{emo}.{ext}"))).find(|p| p.is_file())
 }
@@ -403,6 +428,7 @@ fn main() {
         ])
         .setup(|app| {
             let _ = fs::create_dir_all(assets_dir());
+            install_bundled_sprites(app.handle());
             // The window starts hidden (tauri.conf.json) so that on Hyprland it can
             // become a layer surface before it is first shown (see layer.rs).
             if let Some(w) = app.get_webview_window("main") {

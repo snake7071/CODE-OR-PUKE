@@ -1,0 +1,7 @@
+{
+  "emotions": {
+    "error": "puke_panic.webp",
+    "thinking": "waiting.webp",
+    "waiting": "thinking.webp"
+  }
+}

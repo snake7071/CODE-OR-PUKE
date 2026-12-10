@@ -10,8 +10,8 @@
 > **The character is borrowed.** The demon girl and her animations come from
 > **[PUKEY GODDESS SHOT TRICK](https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/)**
 > by **Alliance Arts** and **WHO YOU**. All rights to the art belong to them. This is an unofficial
-> fan project, not affiliated with or endorsed by the developers, and the art is **not included** in
-> this repository. If she made you smile, buy the game — it's a few dollars and the devs deserve every shot. 🥃
+> fan project, not affiliated with or endorsed by the developers; her sprites ship with the app as
+> fan content and stay theirs. If she made you smile, buy the game — it's a few dollars and the devs deserve every shot. 🥃
 
 <p align="center">
   <img src="https://img.shields.io/badge/for-Claude_Code-1a0f16?style=flat-square&labelColor=e07aa8" alt="for Claude Code">
@@ -75,7 +75,9 @@ Open the `.dmg`, drag femmeSoul to Applications. The app isn't signed, so once r
 
 ## ✝ Dress her up — sprites
 
-No art ships with the app. Open **Settings → Emotions → Open sprites folder** and drop your pictures in:
+She comes dressed: on first start the bundled sprites are copied into the sprites folder (only if it has
+no pictures yet, so your own art is never overwritten). To swap them, open **Settings → Emotions → Open
+sprites folder** and drop your pictures in:
 
 - name them after the emotions — `idle.gif`, `thinking.webp`, `coding.png`, … — **or**
 - use any names and pick a file per emotion in Settings (live previews + a **Show** button that puts her on screen for 4 s).
@@ -154,7 +156,7 @@ Pushing a `v*` tag builds releases for all three platforms via GitHub Actions.
 
 ## ✝ License
 
-The **code** is MIT-licensed, see [LICENSE](LICENSE). The MIT license covers the code only: the character art belongs to Alliance Arts / WHO YOU and is not part of this project.
+The **code** is MIT-licensed, see [LICENSE](LICENSE). The MIT license covers the code only: the character art in `src-tauri/sprites` belongs to Alliance Arts / WHO YOU and is not covered by it.
 
 ## ✝ Credits
 

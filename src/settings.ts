@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { EMOTIONS, type Emotion } from "./state.ts";
-import { DEFAULT_LANG, LANGUAGES, strings, type Lang } from "./i18n.ts";
+import { CORNERS, DEFAULT_LANG, LANGUAGES, strings, type Corner, type Lang } from "./i18n.ts";
 
 interface Settings {
   language: string;
@@ -12,6 +12,7 @@ interface Settings {
   doneToIdleS: number;
   idleToSleepyMin: number;
   launchWithClaude: boolean;
+  corner: Corner;
 }
 
 interface Assets {
@@ -30,6 +31,7 @@ const DEFAULTS: Settings = {
   doneToIdleS: 10,
   idleToSleepyMin: 5,
   launchWithClaude: true,
+  corner: "bottom-right",
 };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -109,8 +111,10 @@ function bindAll() {
     applyLanguage();
     renderEmotions();
     void renderClaude();
+    renderCorner();
     save(0);
   };
+  renderCorner();
   bindRange("scale");
   bindRange("opacity");
   const launch = $<HTMLInputElement>("launchWithClaude");
@@ -123,6 +127,19 @@ function bindAll() {
   bindNumber("errorHoldMs");
   bindNumber("doneToIdleS");
   bindNumber("idleToSleepyMin");
+}
+
+function renderCorner() {
+  const corner = $<HTMLSelectElement>("corner");
+  corner.replaceChildren(...CORNERS.map((c) => new Option(t.corners[c], c)));
+  corner.value = CORNERS.includes(settings.corner) ? settings.corner : DEFAULTS.corner;
+  corner.onchange = async () => {
+    settings.corner = corner.value as Corner;
+    // save first so the move uses the new corner
+    settings = await invoke<Settings>("save_settings", { value: settings });
+    await invoke("reset_position");
+    flash(t.movedToCorner);
+  };
 }
 
 // ---- emotions ----

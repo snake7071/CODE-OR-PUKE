@@ -73,4 +73,10 @@ const endDrag = () => {
   invoke("end_drag").catch(console.error);
 };
 document.addEventListener("mouseup", endDrag);
+
+// Right click: hide / move to corner / settings (native menu, labels come from Rust)
+document.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  invoke("show_context_menu").catch(console.error);
+});
 window.addEventListener("blur", endDrag);

@@ -174,7 +174,16 @@ pub fn init(_: &WebviewWindow, _: i32, _: i32) -> bool {
     false
 }
 
-/// Bottom-right corner of the focused monitor.
+const CORNER_GAP: i32 = 24;
+
+/// Top-left of a width x height box in `corner` of a mon_w x mon_h area.
+pub fn corner_offset(corner: &str, mon_w: i32, mon_h: i32, width: i32, height: i32) -> (i32, i32) {
+    let left = if corner.ends_with("left") { CORNER_GAP } else { mon_w - width - CORNER_GAP };
+    let top = if corner.starts_with("top") { CORNER_GAP } else { mon_h - height - CORNER_GAP };
+    (left, top)
+}
+
+/// The corner chosen in the settings of the focused monitor.
 fn default_position(width: i32, height: i32) -> Position {
     let mon = hypr_request("j/monitors")
         .and_then(|t| serde_json::from_str::<Vec<serde_json::Value>>(&t).ok())
@@ -186,7 +195,8 @@ fn default_position(width: i32, height: i32) -> Position {
             (w, h)
         })
         .unwrap_or((1920, 1080));
-    Position { left: mon.0 - width - 24, top: mon.1 - height - 24 }
+    let (left, top) = corner_offset(&crate::settings::get().corner, mon.0, mon.1, width, height);
+    Position { left, top }
 }
 
 #[cfg(target_os = "linux")]
@@ -244,9 +254,11 @@ pub fn resize(window: &WebviewWindow, width: i32, height: i32) {
     }
 }
 
-/// Move the overlay back to the bottom-right corner of the focused monitor.
+/// Move the overlay to the corner chosen in the settings, on the focused monitor
+/// (layer shell) or on the monitor the window is on (regular window).
 pub fn reset_position(window: &WebviewWindow) {
     if !active() {
+        move_toplevel_to_corner(window);
         return;
     }
     let (w, h) = *SIZE.lock().unwrap();
@@ -254,6 +266,73 @@ pub fn reset_position(window: &WebviewWindow) {
     *POS.lock().unwrap() = Some(pos);
     save_position(pos);
     apply(window, pos);
+}
+
+/// Right-click menu (Linux). Tauri's popup menus can't be shown on Wayland, neither
+/// on a layer surface nor on a regular window (GTK finds no parent), so the press is caught before GTK dispatches it
+/// (GDK event handler) and a GtkMenu attached to the surface pops up as an
+/// popup, with the press as its trigger event: Hyprland only grants the popup
+/// grab for a real input serial. `items()` gives (id, label), None for a separator.
+#[cfg(target_os = "linux")]
+pub fn install_context_menu(
+    window: &WebviewWindow,
+    items: impl Fn() -> Vec<Option<(&'static str, &'static str)>> + 'static,
+    on_pick: impl Fn(&'static str) + Clone + 'static,
+) {
+    use gtk::prelude::*;
+    let Ok(gw) = window.gtk_window() else { return };
+    let open: std::cell::RefCell<Option<gtk::Menu>> = std::cell::RefCell::new(None);
+    gtk::gdk::Event::set_handler(Some(move |ev: &mut gtk::gdk::Event| {
+        let ours = gw.window().is_some_and(|own| ev.window().is_some_and(|w| w.toplevel() == own));
+        if !(ours && ev.event_type() == gtk::gdk::EventType::ButtonPress && ev.button() == Some(3)) {
+            gtk::main_do_event(ev);
+            return;
+        }
+        let menu = gtk::Menu::new();
+        for item in items() {
+            match item {
+                Some((id, label)) => {
+                    let mi = gtk::MenuItem::with_label(label);
+                    let pick = on_pick.clone();
+                    mi.connect_activate(move |_| pick(id));
+                    menu.append(&mi);
+                }
+                None => menu.append(&gtk::SeparatorMenuItem::new()),
+            }
+        }
+        menu.set_attach_widget(Some(&gw));
+        menu.show_all();
+        menu.popup_at_pointer(Some(ev));
+        // keep it alive while open; drop the previous one
+        if let Some(old) = open.replace(Some(menu)) {
+            unsafe { old.destroy() };
+        }
+    }));
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn install_context_menu(
+    _: &WebviewWindow,
+    _: impl Fn() -> Vec<Option<(&'static str, &'static str)>> + 'static,
+    _: impl Fn(&'static str) + Clone + 'static,
+) {
+}
+
+/// Regular windows (Windows, macOS, X11): place it in the work area, i.e. without
+/// covering the taskbar / dock. Wayland ignores positions of regular windows.
+fn move_toplevel_to_corner(window: &WebviewWindow) {
+    let (Ok(Some(mon)), Ok(size)) = (window.current_monitor(), window.outer_size()) else {
+        return;
+    };
+    let area = mon.work_area();
+    let (dx, dy) = corner_offset(
+        &crate::settings::get().corner,
+        area.size.width as i32,
+        area.size.height as i32,
+        size.width as i32,
+        size.height as i32,
+    );
+    let _ = window.set_position(tauri::PhysicalPosition::new(area.position.x + dx, area.position.y + dy));
 }
 
 /// One request over Hyprland's IPC socket (what `hyprctl` does, without spawning

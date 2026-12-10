@@ -8,6 +8,9 @@ use std::sync::Mutex;
 pub const BASE_W: f64 = 260.0;
 pub const BASE_H: f64 = 320.0;
 
+pub const CORNERS: &[&str] = &["top-left", "top-right", "bottom-left", "bottom-right"];
+pub const DEFAULT_CORNER: &str = "bottom-right";
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
@@ -24,6 +27,8 @@ pub struct Settings {
     pub idle_to_sleepy_min: f64,
     /// Start the overlay when a Claude Code session starts (via the SessionStart hook)
     pub launch_with_claude: bool,
+    /// Where "move to corner" sends the overlay: top-left, top-right, bottom-left, bottom-right
+    pub corner: String,
 }
 
 impl Default for Settings {
@@ -38,6 +43,7 @@ impl Default for Settings {
             done_to_idle_s: 10.0,
             idle_to_sleepy_min: 5.0,
             launch_with_claude: true,
+            corner: DEFAULT_CORNER.into(),
         }
     }
 }
@@ -53,6 +59,9 @@ impl Settings {
         self.error_hold_ms = self.error_hold_ms.min(60_000);
         self.done_to_idle_s = self.done_to_idle_s.clamp(0.0, 3600.0);
         self.idle_to_sleepy_min = self.idle_to_sleepy_min.clamp(0.1, 24.0 * 60.0);
+        if !CORNERS.contains(&self.corner.as_str()) {
+            self.corner = DEFAULT_CORNER.into();
+        }
         self.emotions.retain(|_, f| !f.is_empty() && !f.contains('/') && !f.contains(".."));
         self
     }

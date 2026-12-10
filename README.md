@@ -32,6 +32,7 @@ leans in while Claude thinks, raises a glass while it writes code, panics when a
 stares at you when Claude needs an answer, and dozes off when nobody's drinking.
 
 - 🥃 **She's only where she is.** Only her body catches the mouse — everything around her is click-through. Grab her and drag her anywhere.
+- 🖱️ **Right-click her** to hide her or send her to a corner of the screen (you pick which in the settings). She comes back from the tray icon or when you launch femmeSoul again.
 - 🕯️ **Shows up on her own.** Starts together with Claude Code (can be turned off).
 - 🎭 **Any face you like.** One GIF / WebP / APNG / PNG per emotion, swappable from the settings.
 - 🌍 **Speaks 12 languages.** English by default.
@@ -105,7 +106,7 @@ Tray icon → **Settings…** (or `curl -X POST 127.0.0.1:47821/settings` — bi
 
 | | |
 |---|---|
-| **Appearance** | language · size 40–300 % (her feet stay put) · opacity · *move back to the screen corner* |
+| **Appearance** | language · size 40–300 % (her feet stay put) · opacity · screen corner (top/bottom, left/right) · *move to that corner* |
 | **Claude Code** | connect / disconnect (adds or removes the hooks) · *launch together with Claude Code* |
 | **Emotions** | a file per emotion, with previews |
 | **Behaviour** | minimum time per emotion · how long an error lingers · done → idle · idle → sleepy |

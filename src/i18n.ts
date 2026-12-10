@@ -17,6 +17,9 @@ export const LANGUAGES = {
 
 export type Lang = keyof typeof LANGUAGES;
 
+export const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
+export type Corner = (typeof CORNERS)[number];
+
 export const DEFAULT_LANG: Lang = "en";
 
 export function isLang(v: unknown): v is Lang {
@@ -48,6 +51,9 @@ interface Strings {
   error: string;
   listUpdated: string;
   movedToCorner: string;
+  corner: string;
+  cornerHint: string;
+  corners: Record<Corner, string>;
   hooksEnabled: string;
   hooksHint: string;
   claudeMissing: string;
@@ -81,6 +87,14 @@ const en: Strings = {
   error: "Error",
   listUpdated: "List refreshed",
   movedToCorner: "Moved to the corner",
+  corner: "Screen corner",
+  cornerHint: "Right-click the character to hide her or send her to this corner. Bring her back from the tray icon or by launching femmeSoul again.",
+  corners: {
+    "top-left": "Top left",
+    "top-right": "Top right",
+    "bottom-left": "Bottom left",
+    "bottom-right": "Bottom right",
+  },
   hooksEnabled: "Connected to Claude Code",
   hooksHint: "Adds femmeSoul hooks to ~/.claude/settings.json (a backup is kept). Turn off to remove them.",
   claudeMissing: "Claude Code settings folder not found. Install Claude Code first.",
@@ -125,6 +139,14 @@ const ru: Strings = {
   error: "Ошибка",
   listUpdated: "Список обновлён",
   movedToCorner: "Перемещена в угол",
+  corner: "Угол экрана",
+  cornerHint: "Нажми на персонажа правой кнопкой, чтобы скрыть её или отправить в этот угол. Вернуть можно через значок в трее или повторным запуском femmeSoul.",
+  corners: {
+    "top-left": "Левый верхний",
+    "top-right": "Правый верхний",
+    "bottom-left": "Левый нижний",
+    "bottom-right": "Правый нижний",
+  },
   hooksEnabled: "Подключена к Claude Code",
   hooksHint: "Добавляет хуки femmeSoul в ~/.claude/settings.json (бэкап сохраняется). Выключи, чтобы убрать их.",
   claudeMissing: "Папка настроек Claude Code не найдена. Сначала установи Claude Code.",
@@ -169,6 +191,14 @@ const uk: Strings = {
   error: "Помилка",
   listUpdated: "Список оновлено",
   movedToCorner: "Переміщено в кут",
+  corner: "Кут екрана",
+  cornerHint: "Натисни на персонажа правою кнопкою, щоб сховати її або відправити в цей кут. Повернути можна через значок у треї або повторним запуском femmeSoul.",
+  corners: {
+    "top-left": "Лівий верхній",
+    "top-right": "Правий верхній",
+    "bottom-left": "Лівий нижній",
+    "bottom-right": "Правий нижній",
+  },
   hooksEnabled: "Підключена до Claude Code",
   hooksHint: "Додає хуки femmeSoul у ~/.claude/settings.json (резервна копія зберігається). Вимкни, щоб прибрати їх.",
   claudeMissing: "Теку налаштувань Claude Code не знайдено. Спершу встанови Claude Code.",
@@ -213,6 +243,14 @@ const de: Strings = {
   error: "Fehler",
   listUpdated: "Liste aktualisiert",
   movedToCorner: "In die Ecke verschoben",
+  corner: "Bildschirmecke",
+  cornerHint: "Rechtsklick auf die Figur blendet sie aus oder schickt sie in diese Ecke. Zurück holst du sie über das Tray-Symbol oder durch erneutes Starten von femmeSoul.",
+  corners: {
+    "top-left": "Oben links",
+    "top-right": "Oben rechts",
+    "bottom-left": "Unten links",
+    "bottom-right": "Unten rechts",
+  },
   hooksEnabled: "Mit Claude Code verbunden",
   hooksHint: "Fügt femmeSoul-Hooks in ~/.claude/settings.json ein (eine Sicherung bleibt erhalten). Ausschalten entfernt sie.",
   claudeMissing: "Einstellungsordner von Claude Code nicht gefunden. Installiere zuerst Claude Code.",
@@ -257,6 +295,14 @@ const fr: Strings = {
   error: "Erreur",
   listUpdated: "Liste actualisée",
   movedToCorner: "Déplacée dans le coin",
+  corner: "Coin de l’écran",
+  cornerHint: "Clic droit sur le personnage pour la masquer ou l’envoyer dans ce coin. Pour la faire revenir : icône de la barre système ou relancer femmeSoul.",
+  corners: {
+    "top-left": "En haut à gauche",
+    "top-right": "En haut à droite",
+    "bottom-left": "En bas à gauche",
+    "bottom-right": "En bas à droite",
+  },
   hooksEnabled: "Connectée à Claude Code",
   hooksHint: "Ajoute les hooks femmeSoul à ~/.claude/settings.json (une sauvegarde est conservée). Désactiver pour les retirer.",
   claudeMissing: "Dossier de configuration de Claude Code introuvable. Installe d’abord Claude Code.",
@@ -301,6 +347,14 @@ const es: Strings = {
   error: "Error",
   listUpdated: "Lista actualizada",
   movedToCorner: "Movida a la esquina",
+  corner: "Esquina de la pantalla",
+  cornerHint: "Haz clic derecho en el personaje para ocultarla o mandarla a esta esquina. Vuelve con el icono de la bandeja o abriendo femmeSoul de nuevo.",
+  corners: {
+    "top-left": "Arriba a la izquierda",
+    "top-right": "Arriba a la derecha",
+    "bottom-left": "Abajo a la izquierda",
+    "bottom-right": "Abajo a la derecha",
+  },
   hooksEnabled: "Conectada a Claude Code",
   hooksHint: "Añade los hooks de femmeSoul a ~/.claude/settings.json (se guarda una copia). Desactívalo para quitarlos.",
   claudeMissing: "No se encontró la carpeta de ajustes de Claude Code. Instala Claude Code primero.",
@@ -345,6 +399,14 @@ const pt: Strings = {
   error: "Erro",
   listUpdated: "Lista atualizada",
   movedToCorner: "Movida para o canto",
+  corner: "Canto da tela",
+  cornerHint: "Clique com o botão direito na personagem para ocultá-la ou mandá-la para este canto. Ela volta pelo ícone da bandeja ou abrindo o femmeSoul de novo.",
+  corners: {
+    "top-left": "Superior esquerdo",
+    "top-right": "Superior direito",
+    "bottom-left": "Inferior esquerdo",
+    "bottom-right": "Inferior direito",
+  },
   hooksEnabled: "Conectada ao Claude Code",
   hooksHint: "Adiciona os hooks do femmeSoul em ~/.claude/settings.json (um backup é mantido). Desative para removê-los.",
   claudeMissing: "Pasta de configurações do Claude Code não encontrada. Instale o Claude Code primeiro.",
@@ -389,6 +451,14 @@ const it: Strings = {
   error: "Errore",
   listUpdated: "Elenco aggiornato",
   movedToCorner: "Spostata nell’angolo",
+  corner: "Angolo dello schermo",
+  cornerHint: "Clic destro sul personaggio per nasconderla o mandarla in questo angolo. Per farla tornare usa l’icona nella barra di sistema o riavvia femmeSoul.",
+  corners: {
+    "top-left": "In alto a sinistra",
+    "top-right": "In alto a destra",
+    "bottom-left": "In basso a sinistra",
+    "bottom-right": "In basso a destra",
+  },
   hooksEnabled: "Collegata a Claude Code",
   hooksHint: "Aggiunge gli hook di femmeSoul a ~/.claude/settings.json (viene conservato un backup). Disattiva per rimuoverli.",
   claudeMissing: "Cartella delle impostazioni di Claude Code non trovata. Installa prima Claude Code.",
@@ -433,6 +503,14 @@ const pl: Strings = {
   error: "Błąd",
   listUpdated: "Lista odświeżona",
   movedToCorner: "Przeniesiona do rogu",
+  corner: "Róg ekranu",
+  cornerHint: "Kliknij postać prawym przyciskiem, aby ją ukryć albo wysłać do tego rogu. Przywrócisz ją ikoną w zasobniku lub ponownym uruchomieniem femmeSoul.",
+  corners: {
+    "top-left": "Lewy górny",
+    "top-right": "Prawy górny",
+    "bottom-left": "Lewy dolny",
+    "bottom-right": "Prawy dolny",
+  },
   hooksEnabled: "Połączona z Claude Code",
   hooksHint: "Dodaje hooki femmeSoul do ~/.claude/settings.json (kopia zapasowa zostaje). Wyłącz, aby je usunąć.",
   claudeMissing: "Nie znaleziono folderu ustawień Claude Code. Najpierw zainstaluj Claude Code.",
@@ -477,6 +555,14 @@ const ja: Strings = {
   error: "エラー",
   listUpdated: "一覧を更新しました",
   movedToCorner: "隅に移動しました",
+  corner: "画面の隅",
+  cornerHint: "キャラクターを右クリックすると、隠したりこの隅へ移動したりできます。トレイアイコンか femmeSoul の再起動で元に戻せます。",
+  corners: {
+    "top-left": "左上",
+    "top-right": "右上",
+    "bottom-left": "左下",
+    "bottom-right": "右下",
+  },
   hooksEnabled: "Claude Code に接続",
   hooksHint: "~/.claude/settings.json に femmeSoul のフックを追加します（バックアップを保存）。オフにすると削除します。",
   claudeMissing: "Claude Code の設定フォルダが見つかりません。先に Claude Code をインストールしてください。",
@@ -521,6 +607,14 @@ const zh: Strings = {
   error: "错误",
   listUpdated: "列表已刷新",
   movedToCorner: "已移到角落",
+  corner: "屏幕角落",
+  cornerHint: "右键点击角色可以隐藏她或把她送到这个角落。通过托盘图标或再次启动 femmeSoul 即可让她回来。",
+  corners: {
+    "top-left": "左上",
+    "top-right": "右上",
+    "bottom-left": "左下",
+    "bottom-right": "右下",
+  },
   hooksEnabled: "已连接 Claude Code",
   hooksHint: "向 ~/.claude/settings.json 添加 femmeSoul 钩子（会保留备份）。关闭即可移除。",
   claudeMissing: "未找到 Claude Code 设置文件夹。请先安装 Claude Code。",
@@ -565,6 +659,14 @@ const ko: Strings = {
   error: "오류",
   listUpdated: "목록을 새로 고쳤습니다",
   movedToCorner: "모서리로 이동했습니다",
+  corner: "화면 모서리",
+  cornerHint: "캐릭터를 오른쪽 클릭하면 숨기거나 이 모서리로 보낼 수 있습니다. 트레이 아이콘이나 femmeSoul을 다시 실행하면 돌아옵니다.",
+  corners: {
+    "top-left": "왼쪽 위",
+    "top-right": "오른쪽 위",
+    "bottom-left": "왼쪽 아래",
+    "bottom-right": "오른쪽 아래",
+  },
   hooksEnabled: "Claude Code에 연결됨",
   hooksHint: "~/.claude/settings.json에 femmeSoul 훅을 추가합니다(백업 보관). 끄면 제거됩니다.",
   claudeMissing: "Claude Code 설정 폴더를 찾을 수 없습니다. 먼저 Claude Code를 설치하세요.",

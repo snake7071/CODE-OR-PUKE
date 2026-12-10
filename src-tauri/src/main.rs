@@ -9,7 +9,7 @@ use std::{
         thread,
 };
 use tauri::{
-    menu::{Menu, MenuItem},
+    menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::TrayIconBuilder,
     AppHandle, Emitter, Manager,
 };
@@ -283,6 +283,51 @@ fn set_claude_hooks(enable: bool) -> Result<(), String> {
     claude_hooks::set(enable)
 }
 
+fn context_menu_items() -> Vec<Option<(&'static str, &'static str)>> {
+    let t = i18n::tray(&settings::get().language);
+    vec![
+        Some(("ctx-hide", t.hide)),
+        Some(("ctx-corner", t.to_corner)),
+        None,
+        Some(("ctx-settings", t.settings)),
+    ]
+}
+
+/// Right-click on the character: native menu at the cursor. On Linux GTK handles
+/// the press before the webview sees it (see layer::install_context_menu), because
+/// Tauri's popup menus can't find a parent on Wayland.
+#[tauri::command]
+fn show_context_menu(window: tauri::WebviewWindow) -> Result<(), String> {
+    if cfg!(target_os = "linux") {
+        return Ok(());
+    }
+    let build = || -> tauri::Result<Menu<tauri::Wry>> {
+        let mut items: Vec<Box<dyn tauri::menu::IsMenuItem<tauri::Wry>>> = Vec::new();
+        for item in context_menu_items() {
+            items.push(match item {
+                Some((id, label)) => Box::new(MenuItem::with_id(&window, id, label, true, None::<&str>)?),
+                None => Box::new(PredefinedMenuItem::separator(&window)?),
+            });
+        }
+        let refs: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> = items.iter().map(|b| b.as_ref()).collect();
+        Menu::with_items(&window, &refs)
+    };
+    let menu = build().map_err(|e| e.to_string())?;
+    window.popup_menu(&menu).map_err(|e| e.to_string())
+}
+
+fn on_context_menu(app: &AppHandle, id: &str) {
+    let Some(w) = app.get_webview_window("main") else { return };
+    match id {
+        "ctx-hide" => {
+            let _ = w.hide();
+        }
+        "ctx-corner" => layer::reset_position(&w),
+        "ctx-settings" => open_settings(app),
+        _ => {}
+    }
+}
+
 fn open_settings(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("settings") {
         let _ = w.show();
@@ -312,9 +357,15 @@ fn spawn_event_server(app: AppHandle) {
         };
         for mut req in server.incoming_requests() {
             let mut body = String::new();
+            // Sent when the app is launched again: bring her back if hidden, open settings
             if *req.method() == tiny_http::Method::Post && req.url() == "/settings" {
                 let h = app.clone();
-                let _ = app.run_on_main_thread(move || open_settings(&h));
+                let _ = app.run_on_main_thread(move || {
+                    if let Some(w) = h.get_webview_window("main") {
+                        let _ = w.show();
+                    }
+                    open_settings(&h)
+                });
                 let _ = req.respond(tiny_http::Response::empty(204));
                 continue;
             }
@@ -424,8 +475,10 @@ fn main() {
             reset_position,
             open_assets_dir,
             claude_status,
-            set_claude_hooks
+            set_claude_hooks,
+            show_context_menu
         ])
+        .on_menu_event(|app, ev| on_context_menu(app, ev.id.as_ref()))
         .setup(|app| {
             let _ = fs::create_dir_all(assets_dir());
             install_bundled_sprites(app.handle());
@@ -439,6 +492,9 @@ fn main() {
                     // restorable on Wayland, so it opens wherever the WM puts it.
                     eprintln!("femmeSoul: no layer shell, using a regular window");
                 }
+                // Linux: right-click is handled in GTK (see layer::install_context_menu)
+                let h = app.handle().clone();
+                layer::install_context_menu(&w, context_menu_items, move |id| on_context_menu(&h, id));
                 let _ = w.show();
                 // click-through until the frontend reports where the character is
                 apply_input_region(&w, vec![]);

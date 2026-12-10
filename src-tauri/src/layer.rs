@@ -52,25 +52,68 @@ fn save_position(pos: Position) {
     }
 }
 
+/// gtk-layer-shell, loaded at runtime: when it isn't installed (or on GNOME, X11, …)
+/// the app still starts and just uses a regular window.
 #[cfg(target_os = "linux")]
 mod ffi {
     use std::os::raw::{c_char, c_int};
+    use std::sync::OnceLock;
     pub type GtkWindow = gtk::ffi::GtkWindow;
     pub const LAYER_TOP: c_int = 2;
     pub const EDGE_LEFT: c_int = 0;
     pub const EDGE_TOP: c_int = 2;
     pub const KEYBOARD_NONE: c_int = 0;
 
-    #[link(name = "gtk-layer-shell")]
-    extern "C" {
-        pub fn gtk_layer_is_supported() -> c_int;
-        pub fn gtk_layer_init_for_window(w: *mut GtkWindow);
-        pub fn gtk_layer_set_namespace(w: *mut GtkWindow, ns: *const c_char);
-        pub fn gtk_layer_set_layer(w: *mut GtkWindow, layer: c_int);
-        pub fn gtk_layer_set_keyboard_mode(w: *mut GtkWindow, mode: c_int);
-        pub fn gtk_layer_set_exclusive_zone(w: *mut GtkWindow, zone: c_int);
-        pub fn gtk_layer_set_anchor(w: *mut GtkWindow, edge: c_int, anchor: c_int);
-        pub fn gtk_layer_set_margin(w: *mut GtkWindow, edge: c_int, margin: c_int);
+    type FnWin = unsafe extern "C" fn(*mut GtkWindow);
+    type FnWinInt = unsafe extern "C" fn(*mut GtkWindow, c_int);
+    type FnWinIntInt = unsafe extern "C" fn(*mut GtkWindow, c_int, c_int);
+
+    pub struct Lib {
+        _lib: libloading::Library,
+        pub is_supported: unsafe extern "C" fn() -> c_int,
+        pub init_for_window: FnWin,
+        pub set_namespace: unsafe extern "C" fn(*mut GtkWindow, *const c_char),
+        pub set_layer: FnWinInt,
+        pub set_keyboard_mode: FnWinInt,
+        pub set_exclusive_zone: FnWinInt,
+        pub set_anchor: FnWinIntInt,
+        pub set_margin: FnWinIntInt,
+    }
+
+    fn candidates() -> Vec<std::path::PathBuf> {
+        let mut c = vec!["libgtk-layer-shell.so.0".into()];
+        // Bundled copy inside the AppImage
+        if let Some(appdir) = std::env::var_os("APPDIR") {
+            let d = std::path::PathBuf::from(appdir);
+            c.push(d.join("usr/lib/libgtk-layer-shell.so.0"));
+            c.push(d.join("usr/lib/x86_64-linux-gnu/libgtk-layer-shell.so.0"));
+        }
+        c
+    }
+
+    unsafe fn load() -> Option<Lib> {
+        let lib = candidates().into_iter().find_map(|p| libloading::Library::new(p).ok())?;
+        macro_rules! sym {
+            ($name:literal) => {
+                *lib.get($name).ok()?
+            };
+        }
+        Some(Lib {
+            is_supported: sym!(b"gtk_layer_is_supported\0"),
+            init_for_window: sym!(b"gtk_layer_init_for_window\0"),
+            set_namespace: sym!(b"gtk_layer_set_namespace\0"),
+            set_layer: sym!(b"gtk_layer_set_layer\0"),
+            set_keyboard_mode: sym!(b"gtk_layer_set_keyboard_mode\0"),
+            set_exclusive_zone: sym!(b"gtk_layer_set_exclusive_zone\0"),
+            set_anchor: sym!(b"gtk_layer_set_anchor\0"),
+            set_margin: sym!(b"gtk_layer_set_margin\0"),
+            _lib: lib,
+        })
+    }
+
+    pub fn lib() -> Option<&'static Lib> {
+        static LIB: OnceLock<Option<Lib>> = OnceLock::new();
+        LIB.get_or_init(|| unsafe { load() }).as_ref()
     }
 }
 
@@ -97,23 +140,27 @@ pub fn init(window: &WebviewWindow, width: i32, height: i32) -> bool {
         eprintln!("femmeSoul: window already realized, keeping a regular window");
         return false;
     }
+    let Some(l) = ffi::lib() else {
+        eprintln!("femmeSoul: gtk-layer-shell not found, using a regular window");
+        return false;
+    };
     unsafe {
-        if ffi::gtk_layer_is_supported() == 0 {
+        if (l.is_supported)() == 0 {
             return false;
         }
     }
     let pos = load_position().unwrap_or_else(|| default_position(width, height));
     let p = raw(&gw);
     unsafe {
-        ffi::gtk_layer_init_for_window(p);
-        ffi::gtk_layer_set_namespace(p, c"femmesoul".as_ptr());
-        ffi::gtk_layer_set_layer(p, ffi::LAYER_TOP);
-        ffi::gtk_layer_set_keyboard_mode(p, ffi::KEYBOARD_NONE);
-        ffi::gtk_layer_set_exclusive_zone(p, -1);
-        ffi::gtk_layer_set_anchor(p, ffi::EDGE_LEFT, 1);
-        ffi::gtk_layer_set_anchor(p, ffi::EDGE_TOP, 1);
-        ffi::gtk_layer_set_margin(p, ffi::EDGE_LEFT, pos.left);
-        ffi::gtk_layer_set_margin(p, ffi::EDGE_TOP, pos.top);
+        (l.init_for_window)(p);
+        (l.set_namespace)(p, c"femmesoul".as_ptr());
+        (l.set_layer)(p, ffi::LAYER_TOP);
+        (l.set_keyboard_mode)(p, ffi::KEYBOARD_NONE);
+        (l.set_exclusive_zone)(p, -1);
+        (l.set_anchor)(p, ffi::EDGE_LEFT, 1);
+        (l.set_anchor)(p, ffi::EDGE_TOP, 1);
+        (l.set_margin)(p, ffi::EDGE_LEFT, pos.left);
+        (l.set_margin)(p, ffi::EDGE_TOP, pos.top);
     }
     gw.set_size_request(width, height);
     *POS.lock().unwrap() = Some(pos);
@@ -148,9 +195,11 @@ fn apply(window: &WebviewWindow, pos: Position) {
     let _ = window.run_on_main_thread(move || {
         let Ok(gw) = win.gtk_window() else { return };
         let p = raw(&gw);
-        unsafe {
-            ffi::gtk_layer_set_margin(p, ffi::EDGE_LEFT, pos.left);
-            ffi::gtk_layer_set_margin(p, ffi::EDGE_TOP, pos.top);
+        if let Some(l) = ffi::lib() {
+            unsafe {
+                (l.set_margin)(p, ffi::EDGE_LEFT, pos.left);
+                (l.set_margin)(p, ffi::EDGE_TOP, pos.top);
+            }
         }
     });
 }
@@ -185,9 +234,11 @@ pub fn resize(window: &WebviewWindow, width: i32, height: i32) {
             gw.set_size_request(width, height);
             gw.resize(width, height);
             let p = raw(&gw);
-            unsafe {
-                ffi::gtk_layer_set_margin(p, ffi::EDGE_LEFT, pos.left);
-                ffi::gtk_layer_set_margin(p, ffi::EDGE_TOP, pos.top);
+            if let Some(l) = ffi::lib() {
+                unsafe {
+                    (l.set_margin)(p, ffi::EDGE_LEFT, pos.left);
+                    (l.set_margin)(p, ffi::EDGE_TOP, pos.top);
+                }
             }
         });
     }
@@ -207,6 +258,12 @@ pub fn reset_position(window: &WebviewWindow) {
 
 /// One request over Hyprland's IPC socket (what `hyprctl` does, without spawning
 /// a process, so it's cheap enough to poll during a drag).
+#[cfg(not(unix))]
+pub fn hypr_request(_: &str) -> Option<String> {
+    None
+}
+
+#[cfg(unix)]
 pub fn hypr_request(cmd: &str) -> Option<String> {
     use std::io::{Read, Write};
     let sig = std::env::var("HYPRLAND_INSTANCE_SIGNATURE").ok()?;

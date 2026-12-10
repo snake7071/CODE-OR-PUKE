@@ -125,10 +125,7 @@ fn data_url(path: &PathBuf) -> Option<String> {
 fn load_sprites() -> Value {
     let dir = assets_dir();
     let cfg = settings::get();
-    let manifest: Value = fs::read_to_string(dir.join("manifest.json"))
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or(json!({}));
+    let manifest = read_manifest(&dir);
 
     let mut sprites = serde_json::Map::new();
     for &emo in EMOTIONS {
@@ -137,7 +134,7 @@ fn load_sprites() -> Value {
             .get(emo)
             .map(|f| dir.join(f))
             .filter(|p| p.is_file())
-            .or_else(|| manifest["emotions"][emo].as_str().map(|f| dir.join(f)));
+            .or_else(|| manifest_sprite(&dir, &manifest, emo));
         let path = explicit.or_else(|| default_sprite(&dir, emo));
         if let Some(url) = path.as_ref().and_then(data_url) {
             sprites.insert(emo.into(), Value::String(url));
@@ -182,6 +179,18 @@ fn install_bundled_sprites(app: &AppHandle) {
     }
 }
 
+/// manifest.json in the sprites folder: emotion -> file (ships with the bundled sprites)
+fn read_manifest(dir: &std::path::Path) -> Value {
+    fs::read_to_string(dir.join("manifest.json"))
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or(json!({}))
+}
+
+fn manifest_sprite(dir: &std::path::Path, manifest: &Value, emo: &str) -> Option<PathBuf> {
+    manifest["emotions"][emo].as_str().map(|f| dir.join(f)).filter(|p| p.is_file())
+}
+
 fn default_sprite(dir: &std::path::Path, emo: &str) -> Option<PathBuf> {
     EXTS.iter().map(|ext| dir.join(format!("{emo}.{ext}"))).find(|p| p.is_file())
 }
@@ -223,10 +232,13 @@ fn list_assets() -> Value {
         })
         .collect();
     files.sort();
+    // what each emotion shows when nothing is picked in the settings
+    let manifest = read_manifest(&dir);
     let defaults: serde_json::Map<String, Value> = EMOTIONS
         .iter()
         .filter_map(|&e| {
-            let f = default_sprite(&dir, e)?.file_name()?.to_str()?.to_string();
+            let f = manifest_sprite(&dir, &manifest, e)
+                .or_else(|| default_sprite(&dir, e))?.file_name()?.to_str()?.to_string();
             Some((e.to_string(), Value::String(f)))
         })
         .collect();

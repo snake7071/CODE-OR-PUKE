@@ -40,13 +40,13 @@
 
 ## ✝ Первый шот — установка
 
-Свежая сборка лежит в **[Releases](https://github.com/snake7071/femmeSoul/releases/latest)**.
+Свежая сборка лежит в **[Releases](https://github.com/snake7071/code-or-puke/releases/latest)**.
 
 <table>
 <tr><td><b>🐧 Linux</b><br><sub>любой дистрибутив, x86_64</sub></td><td>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/snake7071/femmeSoul/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/snake7071/code-or-puke/main/install.sh | sh
 ```
 
 Распакуется в `~/.local/share/femmesoul`, появится в меню и сразу запустится. FUSE не нужен.
@@ -151,6 +151,10 @@ npm run tauri build   # установщики → src-tauri/target/release/bund
 ```
 
 Пуш тега `v*` собирает релизы под все три платформы через GitHub Actions.
+
+## ✝ Лицензия
+
+**Код** распространяется под MIT, см. [LICENSE](LICENSE). MIT касается только кода: арт персонажа принадлежит Alliance Arts / WHO YOU и в проект не входит.
 
 ## ✝ Благодарности
 

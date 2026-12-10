@@ -40,13 +40,13 @@ The app shows up as **femmeSoul** in your tray and menus.
 
 ## ✝ Pour the first shot — install
 
-Grab the latest build from **[Releases](https://github.com/snake7071/femmeSoul/releases/latest)**.
+Grab the latest build from **[Releases](https://github.com/snake7071/code-or-puke/releases/latest)**.
 
 <table>
 <tr><td><b>🐧 Linux</b><br><sub>any distro, x86_64</sub></td><td>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/snake7071/femmeSoul/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/snake7071/code-or-puke/main/install.sh | sh
 ```
 
 Unpacks to `~/.local/share/femmesoul`, adds a menu entry and starts her. No FUSE needed.
@@ -151,6 +151,10 @@ npm run tauri build   # installers → src-tauri/target/release/bundle
 ```
 
 Pushing a `v*` tag builds releases for all three platforms via GitHub Actions.
+
+## ✝ License
+
+The **code** is MIT-licensed, see [LICENSE](LICENSE). The MIT license covers the code only: the character art belongs to Alliance Arts / WHO YOU and is not part of this project.
 
 ## ✝ Credits
 

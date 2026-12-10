@@ -1,11 +1,11 @@
 #!/bin/sh
 # femmeSoul installer for Linux: downloads the latest release, adds a menu entry and starts it.
-#   curl -fsSL https://raw.githubusercontent.com/snake7071/femmeSoul/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/snake7071/code-or-puke/main/install.sh | sh
 # Uninstall: turn off "Connected to Claude Code" in the settings, then
 #   rm -r ~/.local/bin/femmesoul ~/.local/share/femmesoul ~/.local/share/applications/femmesoul.desktop
 set -eu
 
-REPO="${FEMMESOUL_REPO:-snake7071/femmeSoul}"
+REPO="${FEMMESOUL_REPO:-snake7071/code-or-puke}"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 BIN_DIR="$HOME/.local/bin"
 INSTALL_DIR="$DATA/femmesoul"

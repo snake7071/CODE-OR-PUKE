@@ -6,6 +6,11 @@
   <a href="https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/"><img src="https://img.shields.io/badge/Support_the_devs-Buy_PUKEY_GODDESS_SHOT_TRICK_on_Steam-e07aa8?style=for-the-badge&logo=steam&logoColor=white&labelColor=1a0f16" alt="Buy PUKEY GODDESS SHOT TRICK on Steam"></a>
 </p>
 
+<p align="center">
+  <a href="docs/promo.mp4"><img src="docs/promo.webp" alt="Promo: she reacts to a Claude Code session" width="100%"></a>
+  <br><sub>▶ 30 seconds with her · <a href="docs/promo.mp4">full-quality MP4</a></sub>
+</p>
+
 > [!IMPORTANT]
 > **The character is borrowed.** The demon girl and her animations come from
 > **[PUKEY GODDESS SHOT TRICK](https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/)**
@@ -38,6 +43,27 @@ stares at you when Claude needs an answer, and dozes off when nobody's drinking.
 - 🌍 **Speaks 12 languages.** English by default.
 
 The app shows up as **femmeSoul** in your tray and menus.
+
+## ✝ Her moods
+
+Ten moods, one for everything Claude does. This is what each one looks like with the bundled sprites:
+
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="docs/moods/thinking.webp" alt="thinking" height="150"><br><b><code>thinking</code></b><br><sub>got your prompt<br>🤔</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/reading.webp" alt="reading" height="150"><br><b><code>reading</code></b><br><sub>reads, greps, searches<br>👀</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/coding.webp" alt="coding" height="150"><br><b><code>coding</code></b><br><sub>edits files<br>🍸 raises a glass</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/running.webp" alt="running" height="150"><br><b><code>running</code></b><br><sub>runs a command<br>🥃 bottoms up</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/delegating.webp" alt="delegating" height="150"><br><b><code>delegating</code></b><br><sub>hands work to subagents<br>👉👉</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="20%"><img src="docs/moods/error.webp" alt="error" height="150"><br><b><code>error</code></b><br><sub>a tool failed · stays ≥ 3 s<br>🤮</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/waiting.webp" alt="waiting" height="150"><br><b><code>waiting</code></b><br><sub>needs your answer<br>🫵</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/done.webp" alt="done" height="150"><br><b><code>done</code></b><br><sub>finished · idles after 10 s<br>🎉</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/idle.webp" alt="idle" height="150"><br><b><code>idle</code></b><br><sub>doing nothing<br>😌</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/sleepy.webp" alt="sleepy" height="150"><br><b><code>sleepy</code></b><br><sub>quiet for 5 minutes<br>💤</sub></td>
+  </tr>
+</table>
 
 ## ✝ Pour the first shot — install
 
@@ -85,24 +111,16 @@ sprites folder** and drop your pictures in:
 
 `gif` `webp` `apng` `png` `jpg` `svg` all work; animated WebP with transparency looks best.
 
-| Mood | When Claude… | |
-|---|---|---|
-| `thinking` | got your prompt / is between tools | 🤔 |
-| `coding` | edits or writes files | 🍸 raises a glass |
-| `reading` | reads, greps, searches the web | 👀 |
-| `running` | runs a shell command | 🥃 bottoms up |
-| `delegating` | hands work to subagents | 👉👉 |
-| `error` | hits a failing tool (stays ≥ 3 s) | 🤮 |
-| `waiting` | needs your answer or permission | 🫵 |
-| `done` | is finished — idles again after 10 s | 🎉 |
-| `idle` | is doing nothing | 😌 |
-| `sleepy` | has been quiet for 5 minutes | 💤 |
+The emotion names are the ones in the [mood gallery](#-her-moods) above.
 
 Sprites folder: `~/.config/femmesoul/assets` (Linux) · `~/Library/Application Support/femmesoul/assets` (macOS) · `%APPDATA%\femmesoul\assets` (Windows).
 
 ## ✝ The bar menu — settings
 
 Tray icon → **Settings…** (or `curl -X POST 127.0.0.1:47821/settings` — bind it to a key). Everything applies instantly.
+
+<p align="center"><img src="docs/settings.webp" alt="The settings window" width="620"></p>
+
 
 | | |
 |---|---|

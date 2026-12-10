@@ -6,6 +6,11 @@
   <a href="https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/"><img src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B8_%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D0%B2-%D0%9A%D1%83%D0%BF%D0%B8_PUKEY_GODDESS_SHOT_TRICK_%D0%B2_Steam-e07aa8?style=for-the-badge&logo=steam&logoColor=white&labelColor=1a0f16" alt="Купить PUKEY GODDESS SHOT TRICK в Steam"></a>
 </p>
 
+<p align="center">
+  <a href="docs/promo.mp4"><img src="docs/promo.webp" alt="Промо: она реагирует на сессию Claude Code" width="100%"></a>
+  <br><sub>▶ 30 секунд с ней · <a href="docs/promo.mp4">MP4 в полном качестве</a></sub>
+</p>
+
 > [!IMPORTANT]
 > **Персонаж позаимствован.** Демоница и её анимации взяты из игры
 > **[PUKEY GODDESS SHOT TRICK](https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/)**
@@ -39,6 +44,27 @@
 - 🌍 **Говорит на 12 языках.** По умолчанию английский.
 
 В трее и меню программа называется **femmeSoul**.
+
+## ✝ Её настроения
+
+Десять настроений — на всё, что делает Claude. Так они выглядят со спрайтами из комплекта:
+
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="docs/moods/thinking.webp" alt="thinking" height="150"><br><b><code>thinking</code></b><br><sub>получил промпт<br>🤔</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/reading.webp" alt="reading" height="150"><br><b><code>reading</code></b><br><sub>читает, грепает, ищет<br>👀</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/coding.webp" alt="coding" height="150"><br><b><code>coding</code></b><br><sub>правит файлы<br>🍸 поднимает стакан</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/running.webp" alt="running" height="150"><br><b><code>running</code></b><br><sub>запускает команду<br>🥃 до дна</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/delegating.webp" alt="delegating" height="150"><br><b><code>delegating</code></b><br><sub>раздаёт задачи субагентам<br>👉👉</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="20%"><img src="docs/moods/error.webp" alt="error" height="150"><br><b><code>error</code></b><br><sub>инструмент упал · держится ≥ 3 с<br>🤮</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/waiting.webp" alt="waiting" height="150"><br><b><code>waiting</code></b><br><sub>ждёт твоего ответа<br>🫵</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/done.webp" alt="done" height="150"><br><b><code>done</code></b><br><sub>закончил · через 10 с отдыхает<br>🎉</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/idle.webp" alt="idle" height="150"><br><b><code>idle</code></b><br><sub>ничего не делает<br>😌</sub></td>
+    <td align="center" width="20%"><img src="docs/moods/sleepy.webp" alt="sleepy" height="150"><br><b><code>sleepy</code></b><br><sub>молчит 5 минут<br>💤</sub></td>
+  </tr>
+</table>
 
 ## ✝ Первый шот — установка
 
@@ -86,24 +112,15 @@ curl -fsSL https://raw.githubusercontent.com/snake7071/code-or-puke/main/install
 
 Подходят `gif` `webp` `apng` `png` `jpg` `svg`; лучше всего смотрится анимированный WebP с прозрачностью.
 
-| Настроение | Когда Claude… | |
-|---|---|---|
-| `thinking` | получил промпт / между инструментами | 🤔 |
-| `coding` | правит или пишет файлы | 🍸 поднимает стакан |
-| `reading` | читает, грепает, ищет в сети | 👀 |
-| `running` | запускает команду в шелле | 🥃 до дна |
-| `delegating` | раздаёт задачи субагентам | 👉👉 |
-| `error` | словил упавший инструмент (держится ≥ 3 с) | 🤮 |
-| `waiting` | ждёт твоего ответа или разрешения | 🫵 |
-| `done` | закончил — через 10 с снова отдыхает | 🎉 |
-| `idle` | ничего не делает | 😌 |
-| `sleepy` | молчит уже 5 минут | 💤 |
+Названия эмоций — те же, что в [галерее настроений](#-её-настроения) выше.
 
 Папка спрайтов: `~/.config/femmesoul/assets` (Linux) · `~/Library/Application Support/femmesoul/assets` (macOS) · `%APPDATA%\femmesoul\assets` (Windows).
 
 ## ✝ Барное меню — настройки
 
 Иконка в трее → **Настройки…** (или `curl -X POST 127.0.0.1:47821/settings` — повесь на бинд). Всё применяется сразу.
+
+<p align="center"><img src="docs/settings.webp" alt="Окно настроек" width="620"></p>
 
 | | |
 |---|---|

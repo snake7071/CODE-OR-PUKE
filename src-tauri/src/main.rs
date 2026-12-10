@@ -15,6 +15,8 @@ use tauri::{
 };
 
 mod layer;
+mod claude_hooks;
+mod hook;
 mod i18n;
 mod settings;
 
@@ -65,12 +67,30 @@ fn port() -> u16 {
         .unwrap_or(DEFAULT_PORT)
 }
 
-/// $XDG_CONFIG_HOME/femmesoul (~/.config/femmesoul)
+fn home_dir() -> PathBuf {
+    dirs::home_dir().unwrap_or_default()
+}
+
+/// Linux: $XDG_CONFIG_HOME/femmesoul (~/.config/femmesoul); macOS: ~/Library/Application
+/// Support/femmesoul; Windows: %APPDATA%\femmesoul
 fn config_dir() -> PathBuf {
-    let base = std::env::var("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".config"));
-    base.join("femmesoul")
+    dirs::config_dir().unwrap_or_else(|| home_dir().join(".config")).join("femmesoul")
+}
+
+/// Path to launch this app again: the AppImage itself when running from one
+/// (its mount point changes every run), otherwise the executable.
+fn app_path() -> PathBuf {
+    if let Some(p) = std::env::var_os("APPIMAGE") {
+        return p.into();
+    }
+    // Extracted AppImage (install.sh): go through AppRun so bundled libraries are set up
+    if let Some(dir) = std::env::var_os("APPDIR") {
+        let apprun = PathBuf::from(dir).join("AppRun");
+        if apprun.exists() {
+            return apprun;
+        }
+    }
+    std::env::current_exe().unwrap_or_else(|_| PathBuf::from("femmesoul"))
 }
 
 /// $FEMMESOUL_ASSETS, otherwise ~/.config/femmesoul/assets
@@ -214,7 +234,28 @@ fn reset_position(app: AppHandle) {
 fn open_assets_dir() {
     let dir = assets_dir();
     let _ = fs::create_dir_all(&dir);
-    let _ = std::process::Command::new("xdg-open").arg(dir).spawn();
+    let opener = if cfg!(target_os = "windows") {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    let _ = std::process::Command::new(opener).arg(dir).spawn();
+}
+
+/// Whether Claude Code is set up and our hooks are registered in it.
+#[tauri::command]
+fn claude_status() -> Value {
+    json!({
+        "claudeFound": claude_hooks::claude_dir().exists(),
+        "hooksInstalled": claude_hooks::installed(),
+    })
+}
+
+#[tauri::command]
+fn set_claude_hooks(enable: bool) -> Result<(), String> {
+    claude_hooks::set(enable)
 }
 
 fn open_settings(app: &AppHandle) {
@@ -322,6 +363,28 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 }
 
 fn main() {
+    // `femmesoul hook`: called by Claude Code for every event (see hook.rs)
+    if std::env::args().nth(1).as_deref() == Some("hook") {
+        hook::run();
+    }
+
+    // Already running: bring up the settings instead of starting a second overlay
+    if hook::post("/settings", "") {
+        return;
+    }
+
+    // First launch: connect to Claude Code right away (if it's installed)
+    if settings::is_first_run() {
+        if claude_hooks::claude_dir().exists() {
+            if let Err(e) = claude_hooks::set(true) {
+                eprintln!("femmeSoul: cannot register Claude Code hooks: {e}");
+            }
+        }
+        settings::set(settings::get());
+    } else {
+        claude_hooks::refresh();
+    }
+
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             load_sprites,
@@ -334,7 +397,9 @@ fn main() {
             asset_url,
             preview_emotion,
             reset_position,
-            open_assets_dir
+            open_assets_dir,
+            claude_status,
+            set_claude_hooks
         ])
         .setup(|app| {
             let _ = fs::create_dir_all(assets_dir());

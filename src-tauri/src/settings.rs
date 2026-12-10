@@ -22,6 +22,8 @@ pub struct Settings {
     pub error_hold_ms: u64,
     pub done_to_idle_s: f64,
     pub idle_to_sleepy_min: f64,
+    /// Start the overlay when a Claude Code session starts (via the SessionStart hook)
+    pub launch_with_claude: bool,
 }
 
 impl Default for Settings {
@@ -35,6 +37,7 @@ impl Default for Settings {
             error_hold_ms: 3000,
             done_to_idle_s: 10.0,
             idle_to_sleepy_min: 5.0,
+            launch_with_claude: true,
         }
     }
 }
@@ -58,6 +61,11 @@ impl Settings {
     pub fn size(&self) -> (i32, i32) {
         ((BASE_W * self.scale).round() as i32, (BASE_H * self.scale).round() as i32)
     }
+}
+
+/// True until settings have been saved once (first launch).
+pub fn is_first_run() -> bool {
+    !path().exists()
 }
 
 static CURRENT: Mutex<Option<Settings>> = Mutex::new(None);
